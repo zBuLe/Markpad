@@ -85,3 +85,38 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   vertical-align: -0.15em;
   accent-color: var(--accent);
 }
+
+.prose mark {
+  background: #facc1555;
+  color: inherit;
+  padding: 0.05em 0.15em;
+  border-radius: 3px;
+}
+.prose .frontmatter {
+  margin-bottom: 1.5em;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.prose .prop { display: grid; grid-template-columns: minmax(70px, 25%) 1fr; gap: 12px; padding: 2px 0; }
+.prose .prop .key { color: var(--muted); }
+.prose .callout {
+  --callout: #3b82f6;
+  margin: 1em 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--callout);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--callout) 10%, transparent);
+}
+.prose .callout:is([data-callout='tip'], [data-callout='hint'], [data-callout='success'], [data-callout='check'], [data-callout='done']) { --callout: #16a34a; }
+.prose .callout:is([data-callout='warning'], [data-callout='caution'], [data-callout='attention'], [data-callout='question'], [data-callout='help'], [data-callout='faq']) { --callout: #d97706; }
+.prose .callout:is([data-callout='danger'], [data-callout='error'], [data-callout='bug'], [data-callout='failure'], [data-callout='fail'], [data-callout='missing']) { --callout: #dc2626; }
+.prose .callout:is([data-callout='important'], [data-callout='example']) { --callout: #8b5cf6; }
+.prose .callout:is([data-callout='quote'], [data-callout='cite']) { --callout: #8a8f98; }
+.prose .callout-title { font-weight: 600; color: var(--callout); }
+.prose summary.callout-title { cursor: pointer; }
+.prose .callout > .callout-title + * { margin-top: 0.5em; }
+.prose .callout > :last-child { margin-bottom: 0; }

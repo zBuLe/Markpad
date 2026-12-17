@@ -22,6 +22,7 @@
     "dompurify": "^3.5.1",
     "idb-keyval": "^6.3.0",
     "markdown-it": "^15.1.0",
+    "markdown-it-mark": "^4.0.0",
     "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",
     "typescript": "~5.9",

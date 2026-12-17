@@ -3,6 +3,7 @@
   import { registerSW } from 'virtual:pwa-register'
   import Editor from './lib/Editor.svelte'
   import { render, toggleTask } from './lib/markdown'
+  import { frontmatterPattern } from './lib/frontmatter'
   import * as db from './lib/storage'
   import type { Note } from './lib/storage'
 
@@ -35,8 +36,12 @@
 
   function title(n: Note) {
     if (n.name) return n.name
-    const first = n.content.split('\n').find((l) => l.trim())
-    const clean = first?.replace(/^[\s#>*+-]*(\[[ xX]\])?/, '').replace(/[*_`~]/g, '').trim()
+    const fm = frontmatterPattern.exec(n.content)
+    const fmTitle = fm && /^title:[ \t]*["']?(.+?)["']?[ \t]*$/m.exec(fm[1])
+    if (fmTitle) return fmTitle[1].slice(0, 60)
+    const body = fm ? n.content.slice(fm[0].length) : n.content
+    const first = body.split('\n').find((l) => l.trim())
+    const clean = first?.replace(/^[\s#>*+-]*(\[![\w-]+\][+-]?|\[[ xX]\])?/, '').replace(/[*_`~]|==/g, '').trim()
     return clean ? clean.slice(0, 60) : 'Untitled'
   }
 
