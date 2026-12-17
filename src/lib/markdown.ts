@@ -5,6 +5,17 @@ import { frontmatterPattern } from './frontmatter'
 
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true }).use(mark)
 
+// Only a run of exactly two = is a highlight marker. markdown-it-mark would
+// otherwise pair up longer runs (like +=====+=====+) and swallow them.
+md.inline.ruler.before('mark', 'long-equals', (state, silent) => {
+  let end = state.pos
+  while (end < state.posMax && state.src[end] === '=') end++
+  if (end - state.pos < 3) return false
+  if (!silent) state.pending += state.src.slice(state.pos, end)
+  state.pos = end
+  return true
+})
+
 // YAML frontmatter at the very top of a note, shown as a properties box.
 md.block.ruler.before('hr', 'frontmatter', (state, startLine, _endLine, silent) => {
   if (startLine !== 0 || state.level !== 0) return false
