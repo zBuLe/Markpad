@@ -1,0 +1,87 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f3f4f6;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #4f46e5;
+  --code: #b4236c;
+  --selection: #4f46e52e;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --panel: #272727;
+  --text: #dcddde;
+  --muted: #9096a0;
+  --border: #383838;
+  --accent: #a5a0ff;
+  --code: #f08dbb;
+  --selection: #a5a0ff38;
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+button, input { font: inherit; color: inherit; }
+button {
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:hover { background: var(--border); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.prose {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px 16px 30vh;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.prose > :first-child { margin-top: 0; }
+.prose h1, .prose h2, .prose h3, .prose h4 { line-height: 1.3; margin: 1.4em 0 0.5em; }
+.prose h1, .prose h2 { padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+.prose a { color: var(--accent); }
+.prose img { max-width: 100%; }
+.prose code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--panel);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+.prose pre {
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+.prose pre code { background: none; padding: 0; }
+.prose blockquote {
+  margin: 1em 0;
+  padding-left: 1em;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+.prose table { border-collapse: collapse; display: block; overflow-x: auto; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 6px 12px; }
+.prose th { background: var(--panel); }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+.prose .task-item { list-style: none; }
+.prose .task-item input {
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 0.4em 0 -1.5em;
+  vertical-align: -0.15em;
+  accent-color: var(--accent);
+}
