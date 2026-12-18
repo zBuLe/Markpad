@@ -5,6 +5,7 @@
   import { render, toggleTask } from './lib/markdown'
   import { frontmatterPattern } from './lib/frontmatter'
   import { ID_PREFIX } from './lib/markdown-extras'
+  import { hydrate } from './lib/hydrate'
   import * as db from './lib/storage'
   import type { Note } from './lib/storage'
 
@@ -33,6 +34,7 @@
   const note = $derived(notes.find((n) => n.id === active))
   const words = $derived(note?.content.trim() ? note.content.trim().split(/\s+/).length : 0)
   const html = $derived(mode === 'read' && note ? render(note.content) : '')
+  const dark = $derived(theme === 'dark' || (theme === 'system' && systemDark))
   const sorted = $derived([...notes].sort((a, b) => b.updated - a.updated))
 
   function title(n: Note) {
@@ -298,7 +300,7 @@
       {#if mode === 'read'}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <article class="pane read" onclick={onReadClick}>
-          <div class="prose">
+          <div class="prose" use:hydrate={{ html, dark }}>
             {#if note?.content.trim()}{@html html}{:else}<p class="empty">Nothing to read yet.</p>{/if}
           </div>
         </article>

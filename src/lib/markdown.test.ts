@@ -109,3 +109,64 @@ test('task checkboxes keep their source line after comments and frontmatter', ()
 test.each(['stray </u> here', '**bold </u> text**', '</kbd>', '<u>a</kbd>b'])('stray closing tags are just text: %s', (src) => {
   expect(dom(src).querySelector('u, kbd')).toBeNull()
 })
+
+const tex = (src: string) =>
+  [...dom(src).querySelectorAll<HTMLElement>('.math')].map((e) => {
+    const n = 'display' in e.dataset ? 2 : 1
+    return e.textContent!.slice(n, -n)
+  })
+
+test.each([
+  ['inline math', 'so $E = mc^2$ holds', ['E = mc^2']],
+  ['two inline', '$a$ and $\\alpha + \\beta$', ['a', '\\alpha + \\beta']],
+  ['currency is not math', 'it costs $5 and $10', []],
+  ['currency then real math', 'costs $5 but $x$ is math', ['x']],
+  ['escaped dollar', 'costs \\$100 and \\$200', []],
+  ['space inside is not math', 'a $ b $ c', []],
+  ['code span is not math', 'use `$x$` here', []],
+  ['inline display', 'see $$\\sum x$$ now', ['\\sum x']],
+  ['single-line block', '$$ a^2 + b^2 $$', [' a^2 + b^2 ']],
+  ['multi-line block', '$$\n\\int_0^1 x\\,dx\n$$', ['\n\\int_0^1 x\\,dx\n'.trim()]],
+  ['block with blank line inside', '$$\na\n\nb\n$$', ['a\n\nb']],
+  ['math fence', '```math\nx^2\n```', ['x^2']],
+])('math: %s', (_n, src, expected) => {
+  expect(tex(src).map((t) => t?.trim())).toEqual(expected.map((t) => t.trim()))
+})
+
+test('display math is a block, inline math is not', () => {
+  expect(dom('$$x$$').querySelector('.math-display')).not.toBeNull()
+  expect(dom('a $x$ b').querySelector('.math-display')).toBeNull()
+})
+
+test('math text is escaped, never HTML', () => {
+  const el = dom('$<img src=x onerror=alert(1)>$')
+  expect(el.querySelector('img')).toBeNull()
+  expect(el.querySelector('.math')?.textContent).toBe('$<img src=x onerror=alert(1)>$')
+})
+
+test('a mermaid fence becomes a diagram placeholder, not highlighted code', () => {
+  const pre = dom('```mermaid\ngraph TD\n  A-->B\n```').querySelector('pre.mermaid')
+  expect(pre?.textContent).toBe('graph TD\n  A-->B\n')
+  expect(pre?.querySelector('.hljs')).toBeNull()
+})
+
+test('math inside a task item keeps the checkbox line', () => {
+  expect(dom('$$\nx\n$$\n\n- [ ] do $x$').querySelector('input')?.dataset.line).toBe('4')
+})
+
+test('hydrating renders real math with KaTeX', async () => {
+  const { hydrate } = await import('./hydrate')
+  const node = document.createElement('div')
+  document.body.append(node)
+  node.innerHTML = render('inline $x^2$ and\n\n$$\\frac{a}{b}$$\n\nand $\\badmacro$')
+  hydrate(node, { html: '', dark: false })
+  await new Promise((r) => setTimeout(r, 1500))
+  expect(node.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(2)
+  expect(node.querySelector('.math-display .katex-display')).not.toBeNull()
+  expect(node.querySelector('[data-math]')).toBeNull()
+})
+
+test('TeX and diagram code containing --> or ]> survives', () => {
+  expect(tex('$x\\in[0,1]>0$')).toEqual(['x\\in[0,1]>0'])
+  expect(dom('```mermaid\nA-->B\n```').querySelector('pre.mermaid')?.textContent).toBe('A-->B\n')
+})

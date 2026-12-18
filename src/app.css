@@ -178,3 +178,23 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .prose :is(.hljs-title, .hljs-section, .hljs-symbol, .hljs-bullet, .hljs-link) { color: var(--hl-title); }
 .prose :is(.hljs-comment, .hljs-quote, .hljs-meta) { color: var(--hl-comment); }
 .prose :is(.hljs-name, .hljs-tag, .hljs-deletion) { color: var(--hl-tag); }
+
+.prose .math-display {
+  display: block;
+  margin: 1em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+.prose pre.mermaid { color: var(--muted); }
+.prose .diagram { display: flex; justify-content: center; margin: 1em 0; overflow-x: auto; }
+.prose .diagram svg { max-width: 100%; height: auto; }
+.prose .diagram-error {
+  margin: 1em 0;
+  padding: 8px 12px;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  color: #dc2626;
+  font-size: 0.9em;
+}
+.prose .diagram-error pre { margin: 8px 0 0; color: var(--text); }

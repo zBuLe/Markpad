@@ -10,6 +10,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
+      workbox: {
+        // KaTeX fonts and the lazily loaded Mermaid chunks must be available offline too.
+        globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      },
       manifest: {
         name: 'Markpad',
         short_name: 'Markpad',

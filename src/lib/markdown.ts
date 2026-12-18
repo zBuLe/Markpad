@@ -30,6 +30,7 @@ import xml from 'highlight.js/lib/languages/xml'
 import yaml from 'highlight.js/lib/languages/yaml'
 import { frontmatterPattern } from './frontmatter'
 import { comments, headings, safeHtml } from './markdown-extras'
+import { math } from './math'
 
 const languages = {
   bash, c, cpp, csharp, css, diff, go, java, javascript, json,
@@ -54,6 +55,7 @@ const md = new MarkdownIt({
   .use(emoji, { shortcuts: {} })
   .use(comments)
   .use(safeHtml)
+  .use(math)
   .use(headings)
 
 // Only a run of exactly two = or + is a highlight or insert marker. The plugins
