@@ -4,6 +4,7 @@
   import Editor from './lib/Editor.svelte'
   import { render, toggleTask } from './lib/markdown'
   import { frontmatterPattern } from './lib/frontmatter'
+  import { ID_PREFIX } from './lib/markdown-extras'
   import * as db from './lib/storage'
   import type { Note } from './lib/storage'
 
@@ -166,8 +167,37 @@
     if (mode === 'edit') tick().then(() => editor?.focus())
   }
 
+  let tip = $state('')
+  let tipTimer: ReturnType<typeof setTimeout> | undefined
+
+  function jumpTo(href: string) {
+    let id = href.slice(1)
+    try {
+      id = decodeURIComponent(id)
+    } catch {}
+    const target = document.getElementById(ID_PREFIX + id) ?? document.getElementById(id)
+    if (!target?.closest('.prose')) return
+    for (let d = target.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true
+    target.scrollIntoView({ block: 'start' })
+  }
+
   function onReadClick(e: MouseEvent) {
     const el = e.target
+    if (!(el instanceof Element)) return
+    const link = el.closest('a[href^="#"]')
+    if (link) {
+      e.preventDefault()
+      jumpTo(link.getAttribute('href')!)
+      return
+    }
+    // There's no hover on a phone, so a tap shows what an abbreviation stands for.
+    const abbr = el.closest('abbr[title]')
+    if (abbr) {
+      tip = `${abbr.textContent}: ${abbr.getAttribute('title')}`
+      clearTimeout(tipTimer)
+      tipTimer = setTimeout(() => (tip = ''), 3500)
+      return
+    }
     if (!(el instanceof HTMLInputElement) || !el.dataset.line || !note) return
     editor?.replaceAll(toggleTask(note.content, Number(el.dataset.line)))
   }
@@ -275,6 +305,8 @@
       {/if}
     </main>
 
+    {#if tip && mode === 'read'}<div class="tip" role="status">{tip}</div>{/if}
+
     {#if mode === 'edit'}
       <!-- preventDefault keeps focus in the editor, so the Android keyboard stays open -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -373,6 +405,11 @@
   .pane.hidden { visibility: hidden; }
   .read { overflow-y: auto; }
   .empty { color: var(--muted); }
+  .tip {
+    position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 5;
+    width: max-content; max-width: calc(100% - 32px); padding: 8px 12px; border-radius: 8px;
+    background: var(--text); color: var(--bg); font-size: 14px; pointer-events: none;
+  }
   .toolbar {
     display: none; justify-content: space-around; padding: 4px;
     background: var(--panel); border-top: 1px solid var(--border);

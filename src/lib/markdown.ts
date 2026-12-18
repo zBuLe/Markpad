@@ -1,15 +1,68 @@
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import mark from 'markdown-it-mark'
+import abbr from 'markdown-it-abbr'
+import deflist from 'markdown-it-deflist'
+import { full as emoji } from 'markdown-it-emoji'
+import footnote from 'markdown-it-footnote'
+import ins from 'markdown-it-ins'
+import sub from 'markdown-it-sub'
+import sup from 'markdown-it-sup'
+import hljs from 'highlight.js/lib/core'
+import bash from 'highlight.js/lib/languages/bash'
+import c from 'highlight.js/lib/languages/c'
+import cpp from 'highlight.js/lib/languages/cpp'
+import csharp from 'highlight.js/lib/languages/csharp'
+import css from 'highlight.js/lib/languages/css'
+import diff from 'highlight.js/lib/languages/diff'
+import go from 'highlight.js/lib/languages/go'
+import java from 'highlight.js/lib/languages/java'
+import javascript from 'highlight.js/lib/languages/javascript'
+import json from 'highlight.js/lib/languages/json'
+import markdownLang from 'highlight.js/lib/languages/markdown'
+import php from 'highlight.js/lib/languages/php'
+import powershell from 'highlight.js/lib/languages/powershell'
+import python from 'highlight.js/lib/languages/python'
+import rust from 'highlight.js/lib/languages/rust'
+import sql from 'highlight.js/lib/languages/sql'
+import typescript from 'highlight.js/lib/languages/typescript'
+import xml from 'highlight.js/lib/languages/xml'
+import yaml from 'highlight.js/lib/languages/yaml'
 import { frontmatterPattern } from './frontmatter'
+import { comments, headings, safeHtml } from './markdown-extras'
 
-const md = new MarkdownIt({ html: false, linkify: true, breaks: true }).use(mark)
+const languages = {
+  bash, c, cpp, csharp, css, diff, go, java, javascript, json,
+  markdown: markdownLang, php, powershell, python, rust, sql, typescript, xml, yaml,
+}
+for (const [name, lang] of Object.entries(languages)) hljs.registerLanguage(name, lang)
 
-// Only a run of exactly two = is a highlight marker. markdown-it-mark would
-// otherwise pair up longer runs (like +=====+=====+) and swallow them.
-md.inline.ruler.before('mark', 'long-equals', (state, silent) => {
+const md = new MarkdownIt({
+  html: false,
+  linkify: true,
+  breaks: true,
+  highlight: (code, lang) =>
+    lang && hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang, ignoreIllegals: true }).value : '',
+})
+  .use(mark)
+  .use(ins)
+  .use(sub)
+  .use(sup)
+  .use(abbr)
+  .use(deflist)
+  .use(footnote)
+  .use(emoji, { shortcuts: {} })
+  .use(comments)
+  .use(safeHtml)
+  .use(headings)
+
+// Only a run of exactly two = or + is a highlight or insert marker. The plugins
+// would otherwise pair up longer runs (like +=====+=====+) and swallow them.
+md.inline.ruler.before('mark', 'long-runs', (state, silent) => {
+  const ch = state.src[state.pos]
+  if (ch !== '=' && ch !== '+') return false
   let end = state.pos
-  while (end < state.posMax && state.src[end] === '=') end++
+  while (end < state.posMax && state.src[end] === ch) end++
   if (end - state.pos < 3) return false
   if (!silent) state.pending += state.src.slice(state.pos, end)
   state.pos = end
